@@ -16,9 +16,6 @@ from pathlib import Path
 
 FILES = [
     "yellow_tripdata_2015-01.csv",
-    "yellow_tripdata_2016-01.csv",
-    "yellow_tripdata_2016-02.csv",
-    "yellow_tripdata_2016-03.csv",
 ]
 KAGGLE_COLUMNS = [
     "VendorID", "tpep_pickup_datetime", "tpep_dropoff_datetime", "passenger_count", "trip_distance",
