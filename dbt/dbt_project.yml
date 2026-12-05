@@ -1,0 +1,15 @@
+name: out_of_core
+version: "1.0.0"
+profile: out_of_core
+model-paths: [models]
+
+models:
+  out_of_core:
+    +materialized: table
+    stg_trips:
+      +materialized: view
+
+data_tests:
+  out_of_core:
+    # A failing test reports its row count in run_results.json and does not stop the run.
+    +severity: warn

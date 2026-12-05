@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    database: loaded
+    description: Loaded by Meltano into data/raw.duckdb (attached read-only), every column as text. Not yours to change.
+    tables:
+      - name: trips
+        description: The main trip files (`meltano run load`, or `load-sample` for the sample).
+      - name: trips_late
+        description: The late file (`meltano run load-late`, at minute 65 of the sprint).

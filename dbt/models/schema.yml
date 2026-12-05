@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: valid_trips
+    description: The trips that pass R1 to R4. Add one test per rule here.
+    columns:
+      - name: trip_id
+        data_tests:
+          - not_null
+      - name: VendorID
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
+  - name: quarantine
+    description: One row per invalid record, columns trip_id and rule.

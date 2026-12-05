@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  sample:
+    runs-on: sango-ci
+    env:
+      # One project, image and volume per run, so concurrent runs do not share them.
+      COMPOSE_PROJECT_NAME: ooc-ci-${{ gitea.run_id }}
+      COMPOSE_FILE: compose.yaml:/tmp/ooc-ci.yaml
+    steps:
+      - name: Check out repository
+        uses: https://git.byan.me/infra-actions/checkout@v4
+
+      - name: Mount a Docker volume instead of the checkout
+        # The runner's Docker engine is remote: a bind mount of the checkout would come up empty there.
+        run: |
+          cat > /tmp/ooc-ci.yaml <<YAML
+          services:
+            pipeline:
+              image: out-of-core-exercise:${COMPOSE_PROJECT_NAME}
+              volumes: !override
+                - work:/work
+          volumes:
+            work: {}
+          YAML
+
+      - name: Build the image
+        run: docker compose build
+
+      - name: Copy the repo into the volume
+        run: tar -c --exclude=.git . | docker compose run --rm -T pipeline tar -x
+
+      - name: Check the data prep
+        run: docker compose run --rm pipeline python prepare/test_prepare.py
+
+      - name: Load the sample
+        run: docker compose run --rm pipeline meltano run load-sample
+
+      - name: Check the limits
+        run: docker compose run --rm pipeline ./check.sh
+
+      - name: Run the pipeline on the sample
+        run: docker compose run --rm pipeline ./run.sh sample
+
+      - name: Clean up
+        if: always()
+        run: docker compose down --volumes --rmi all

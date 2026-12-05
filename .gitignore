@@ -1,0 +1,15 @@
+.env
+data/kaggle/
+data/raw/
+data/late/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+output/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+.meltano/
+__pycache__/
+plugins/

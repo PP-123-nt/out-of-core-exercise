@@ -1,0 +1,59 @@
+default_environment: dev
+environments:
+  - name: dev
+project_id: out-of-core-exercise
+
+# Custom plugins (namespace + executable, no variant) so a run never asks Meltano Hub: no network needed.
+plugins:
+  extractors:
+    - name: tap-csv
+      namespace: tap_csv
+      executable: tap-csv
+      capabilities: [discover, catalog, state]
+      pip_url: https://github.com/MeltanoLabs/tap-csv/archive/refs/tags/v1.3.2.tar.gz
+      config:
+        # keys: [] so nothing is merged or dropped on load; every column arrives as text.
+        files:
+          - entity: trips
+            path: data/raw
+            keys: []
+    - name: tap-csv--sample
+      inherit_from: tap-csv
+      config:
+        files:
+          - entity: trips
+            path: data/sample/trips.csv
+            keys: []
+    - name: tap-csv--late
+      inherit_from: tap-csv
+      config:
+        files:
+          - entity: trips_late
+            path: data/late
+            keys: []
+  loaders:
+    - name: target-duckdb
+      namespace: target_duckdb
+      executable: target-duckdb
+      # Pinned to the upstream commit that stops the first row of each batch being read as a header.
+      pip_url: https://github.com/jwills/target-duckdb/archive/bbf3c592f828f197175054a34265ec255cf42a0c.tar.gz duckdb==2.0.1
+      config:
+        # The raw data has its own file; dbt attaches it read-only and writes its models elsewhere.
+        path: data/raw.duckdb
+        default_target_schema: raw
+        primary_key_required: false
+    - name: target-duckdb--sample
+      inherit_from: target-duckdb
+      config:
+        path: data/sample_raw.duckdb
+
+jobs:
+  - name: load
+    tasks:
+      - tap-csv target-duckdb
+  - name: load-sample
+    tasks:
+      - tap-csv--sample target-duckdb--sample
+  - name: load-late
+    tasks:
+      - tap-csv--late target-duckdb

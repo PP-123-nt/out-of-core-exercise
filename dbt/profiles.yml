@@ -1,0 +1,14 @@
+out_of_core:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # run.sh sets both paths: data/trips.duckdb and data/raw.duckdb, or the sample's files for `./run.sh sample`.
+      path: "{{ env_var('DUCKDB_PATH', 'data/trips.duckdb') }}"
+      attach:
+        - path: "{{ env_var('RAW_DUCKDB_PATH', 'data/raw.duckdb') }}"
+          alias: loaded
+          read_only: true
+      settings:
+        # DuckDB's default (80% of the 1 GB limit) leaves no room for dbt itself: the build is killed on the full data.
+        memory_limit: 500MB
